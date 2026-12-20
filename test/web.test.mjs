@@ -54,7 +54,7 @@ test("route：入口、面板页（带令牌）、接口（带操作名）、其
 		[`${ORIGIN}${ENTRY_PATH}/`, { kind: "missing" }],
 		[`${ORIGIN}${ENTRY_PATH}x`, { kind: "missing" }],
 		[`${ORIGIN}/gateway/oauth2/me`, { kind: "missing" }],
-		[`${ORIGIN}/siri-llm`, { kind: "missing" }],
+		[`${ORIGIN}/siri-llm`, { kind: "page", token: undefined }],
 		[`${ORIGIN}${PANEL_PATH}other`, { kind: "missing" }],
 		[`${ORIGIN}${PANEL_PATH}apix/state`, { kind: "missing" }],
 		[`${ORIGIN}/`, { kind: "missing" }],
@@ -67,12 +67,12 @@ test("route：入口、面板页（带令牌）、接口（带操作名）、其
 
 test("模块的拦截规则放行的地址，路由都认得：路由认得的地址一定会被模块转发给脚本", () => {
 	const pattern = new RegExp(PATTERNS.web);
-	for (const url of [`${ORIGIN}${ENTRY_PATH}`, `${ORIGIN}${ENTRY_PATH}?a=1`, `${ORIGIN}${PANEL_PATH}`, `${ORIGIN}${PANEL_PATH}?t=ab`, `${ORIGIN}${PANEL_PATH}api/state`, `${ORIGIN}${PANEL_PATH}api/a/b`]) {
+	for (const url of [`${ORIGIN}${ENTRY_PATH}`, `${ORIGIN}${ENTRY_PATH}?a=1`, `${ORIGIN}${PANEL_PATH}`, `${ORIGIN}/siri-llm`, `${ORIGIN}${PANEL_PATH}?t=ab`, `${ORIGIN}${PANEL_PATH}api/state`, `${ORIGIN}${PANEL_PATH}api/a/b`]) {
 		assert.ok(pattern.test(url), `规则没放行 ${url}`);
 		assert.notEqual(route(url).kind, "missing", url);
 	}
 	// 不该拦的地址：千问自己的接口
-	for (const url of [`${ORIGIN}/gateway/oauth2/me`, `${ORIGIN}/gateway/oauth/token`, `${ORIGIN}${ENTRY_PATH}/x`, `${ORIGIN}/siri-llm`, "https://prod-yabuli.qianwen.com/siri-llm/", `http://${OAUTH_HOST}${ENTRY_PATH}`]) {
+	for (const url of [`${ORIGIN}/gateway/oauth2/me`, `${ORIGIN}/gateway/oauth/token`, `${ORIGIN}${ENTRY_PATH}/x`, "https://prod-yabuli.qianwen.com/siri-llm/", `http://${OAUTH_HOST}${ENTRY_PATH}`]) {
 		assert.ok(!pattern.test(url), `规则不该放行 ${url}`);
 	}
 });
