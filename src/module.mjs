@@ -41,7 +41,7 @@ export function renderModule({ version, date, scriptBase = "" }) {
 		const file = `SiriLLM.${name}.js`;
 		const onlineFile = name === "web" ? `SiriLLM.web-${version}.js` : file;
 		const url = scriptBase ? `${scriptBase.replace(/\/+$/, "")}/${onlineFile}` : file;
-		return scriptBase ? `${url}?v=${version}` : url;
+		return url;
 	};
 	const icon = iconUrl(scriptBase);
 	const argument = ARGUMENTS.map(({ name }) => `${name}="{{{${name}}}}"`).join("&");
