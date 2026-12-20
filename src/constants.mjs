@@ -13,7 +13,9 @@ export const IMAGE_PATH = "/yabuli/image-generation/prod/final/siri-llm/";
 
 /** iOS 设置里「千问 > 反馈与申诉」打开的页面。打开它会直接跳到设置面板 */
 export const ENTRY_PATH = "/gateway/oauth/banned";
-/** 设置面板的地址前缀。放在账号接口所在的主机下，那个主机本来就在 MITM 名单里 */
+/** 独立设置面板使用的稳定入口主机，不依赖千问反馈页或 iOS 设置跳转 */
+export const PANEL_HOST = "example.com";
+/** 设置面板的地址前缀 */
 export const PANEL_PATH = "/siri-llm/";
 
 /** 请求模型服务时带的 User-Agent（有些中转会拦截默认的 Surge UA） */
@@ -27,6 +29,6 @@ export const PATTERNS = {
 	/** 第一次提问发往 /v1/sessions/responses，追问发往 /v1/sessions/<会话号>/responses */
 	request: String.raw`^https:\/\/${escapeHost(SIRI_HOST)}\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$`,
 	account: String.raw`^https:\/\/${escapeHost(OAUTH_HOST)}\/gateway\/oauth2\/me(?:\?.*)?$`,
-	web: String.raw`^https:\/\/${escapeHost(OAUTH_HOST)}(?:${escapePath(ENTRY_PATH)}(?:\?.*)?|\/siri-llm.*)$`,
+	web: String.raw`^https:\/\/${escapeHost(PANEL_HOST)}\/siri-llm.*$`,
 	image: String.raw`^https:\/\/${escapeHost(IMAGE_HOST)}${escapePath(IMAGE_PATH)}[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$`,
 };

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import vm from "node:vm";
 import { surge } from "./surge-global.mjs";
-import { ENTRY_PATH, OAUTH_HOST, PANEL_PATH, PATTERNS } from "../src/constants.mjs";
+import { ENTRY_PATH, OAUTH_HOST, PANEL_HOST, PANEL_PATH, PATTERNS } from "../src/constants.mjs";
 import { readSettings } from "../src/settings.mjs";
 import { route, run } from "../src/web.mjs";
 import { TOKEN_TTL } from "../src/web-auth.mjs";
@@ -67,12 +67,12 @@ test("route：入口、面板页（带令牌）、接口（带操作名）、其
 
 test("模块的拦截规则放行的地址，路由都认得：路由认得的地址一定会被模块转发给脚本", () => {
 	const pattern = new RegExp(PATTERNS.web);
-	for (const url of [`${ORIGIN}${ENTRY_PATH}`, `${ORIGIN}${ENTRY_PATH}?a=1`, `${ORIGIN}${PANEL_PATH}`, `${ORIGIN}/siri-llm`, `${ORIGIN}${PANEL_PATH}?t=ab`, `${ORIGIN}${PANEL_PATH}api/state`, `${ORIGIN}${PANEL_PATH}api/a/b`]) {
+	for (const url of [`https://${PANEL_HOST}${PANEL_PATH}`, `https://${PANEL_HOST}/siri-llm`, `https://${PANEL_HOST}${PANEL_PATH}?t=ab`, `https://${PANEL_HOST}${PANEL_PATH}api/state`, `https://${PANEL_HOST}${PANEL_PATH}api/a/b`]) {
 		assert.ok(pattern.test(url), `规则没放行 ${url}`);
 		assert.notEqual(route(url).kind, "missing", url);
 	}
 	// 不该拦的地址：千问自己的接口
-	for (const url of [`${ORIGIN}/gateway/oauth2/me`, `${ORIGIN}/gateway/oauth/token`, `${ORIGIN}${ENTRY_PATH}/x`, "https://prod-yabuli.qianwen.com/siri-llm/", `http://${OAUTH_HOST}${ENTRY_PATH}`]) {
+	for (const url of [`${ORIGIN}/gateway/oauth2/me`, `${ORIGIN}/gateway/oauth/token`, `${ORIGIN}${ENTRY_PATH}`, `${ORIGIN}${ENTRY_PATH}/x`, `${ORIGIN}${PANEL_PATH}`, "https://prod-yabuli.qianwen.com/siri-llm/", `http://${OAUTH_HOST}${ENTRY_PATH}`]) {
 		assert.ok(!pattern.test(url), `规则不该放行 ${url}`);
 	}
 });
