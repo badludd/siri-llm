@@ -22,7 +22,7 @@ export function route(url) {
 	if (!match) return { kind: "missing" };
 	const [, path, query = ""] = match;
 	if (path === ENTRY_PATH) return { kind: "entry" };
-	if (path === PANEL_PATH) {
+	if (path === PANEL_PATH || path === PANEL_PATH.slice(0, -1)) {
 		const tokenMatch = /(?:^|&)t=([^&]*)(?:&|$)/.exec(query);
 		return { kind: "page", token: tokenMatch ? tokenMatch[1] : undefined };
 	}
