@@ -40,12 +40,12 @@ test("route：入口、面板页（带令牌）、接口（带操作名）、其
 	const cases = [
 		[`${ORIGIN}${ENTRY_PATH}`, { kind: "entry" }],
 		[`${ORIGIN}${ENTRY_PATH}?lang=zh&x=1`, { kind: "entry" }],
-		[`${ORIGIN}${PANEL_PATH}`, { kind: "page", token: "" }],
+		[`${ORIGIN}${PANEL_PATH}`, { kind: "page", token: undefined }],
 		[`${ORIGIN}${PANEL_PATH}?t=0a1b2c`, { kind: "page", token: "0a1b2c" }],
 		[`${ORIGIN}${PANEL_PATH}?x=1&t=ff00&y=2`, { kind: "page", token: "ff00" }],
-		[`${ORIGIN}${PANEL_PATH}?t=XYZ`, { kind: "page", token: "" }],
+		[`${ORIGIN}${PANEL_PATH}?t=XYZ`, { kind: "page", token: "XYZ" }],
 		[`${ORIGIN}${PANEL_PATH}?t=0a1b#t=ffff`, { kind: "page", token: "0a1b" }],
-		[`${ORIGIN}${PANEL_PATH}?not=ffff`, { kind: "page", token: "" }],
+		[`${ORIGIN}${PANEL_PATH}?not=ffff`, { kind: "page", token: undefined }],
 		[`${ORIGIN}${PANEL_PATH}api/state`, { kind: "api", action: "state" }],
 		[`${ORIGIN}${PANEL_PATH}api/state?x=1`, { kind: "api", action: "state" }],
 		[`${ORIGIN}${PANEL_PATH}api/clear-stats`, { kind: "api", action: "clear-stats" }],
@@ -123,13 +123,16 @@ test("面板页：令牌正确才给页面；页面带安全响应头，随机�
 	assert.notEqual(again.headers["Content-Security-Policy"], page.headers["Content-Security-Policy"], "每次响应的随机数都不同");
 });
 
-test("面板页：没有令牌、令牌不对、令牌过期，都只给「链接已过期」提示页（403，没有脚本，不含任何设置）", async () => {
+test("面板页：直接打开无令牌时自动发放本机令牌，错误令牌和过期令牌仍给提示页", async () => {
 	surge.reset();
+	const direct = await call(PANEL_PATH);
+	assert.equal(direct.status, 200);
+	assert.ok(direct.body.includes('<div id="app"></div>'));
 	await call(ENTRY_PATH);
 	const token = tokenOf();
 	const wrong = token[0] === "0" ? `1${token.slice(1)}` : `0${token.slice(1)}`;
 	const bodies = [];
-	for (const query of ["", "?t=", `?t=${wrong}`, "?t=zzzz", `?t=${token}0`, `?t=${token.slice(1)}`]) {
+	for (const query of ["?t=", `?t=${wrong}`, "?t=zzzz", `?t=${token}0`, `?t=${token.slice(1)}`]) {
 		const response = await call(`${PANEL_PATH}${query}`);
 		assert.equal(response.status, 403, query);
 		bodies.push(response.body);

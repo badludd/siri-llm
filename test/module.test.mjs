@@ -129,7 +129,7 @@ test("请求脚本的超时比「最多等」的上限大，保证先由脚本�
 	assert.ok(timeoutOf("SiriLLM.panel") >= 25, "面板要留够测试连通的时间");
 	assert.ok(timeoutOf("SiriLLM.account") >= 10, "账号信息要留够查余额的时间");
 	assert.ok(timeoutOf("SiriLLM.web") > 55, "设置面板里画图测试最多等 55 秒，脚本的超时要比它长");
-	assert.ok(find("SiriLLM.web = ").includes("requires-body=1"), "面板接口要读请求体");
+	assert.ok(!find("SiriLLM.web = ").includes("requires-body=1"), "设置面板入口要兼容没有请求体的 GET");
 	assert.ok(find("SiriLLM.request = ").includes("requires-body=1"));
 	assert.ok(find("SiriLLM.image = ").includes("binary-body-mode=1"));
 	assert.ok(!find("SiriLLM.image = ").includes("requires-body"));

@@ -3,8 +3,8 @@ import { ENTRY_PATH, IMAGE_HOST, OAUTH_HOST, PATTERNS, SIRI_HOST } from "./const
 
 const NAME = "Siri 大模型";
 const AUTHOR = "baby";
-const HOMEPAGE = "https://github.com/SirilLM/siri-llm";
-const ICON = "https://raw.githubusercontent.com/SirilLM/siri-llm/main/icons/siri-llm.png";
+const HOMEPAGE = "https://github.com/badludd/siri-llm";
+const ICON = "https://raw.githubusercontent.com/badludd/siri-llm/main/icons/siri-llm.png";
 const HOSTS = [SIRI_HOST, OAUTH_HOST, IMAGE_HOST];
 /** iOS 设置里「千问 > 反馈与申诉」打开的地址，会直接跳到设置面板（Stash 磁贴点一下就到） */
 const ENTRY_URL = `https://${OAUTH_HOST}${ENTRY_PATH}`;
@@ -15,7 +15,7 @@ const HOOKS = [
 	{ name: "request", pattern: PATTERNS.request, body: 4194304, timeout: 120, wait: true, tag: "Siri 对话" },
 	{ name: "account", pattern: PATTERNS.account, timeout: 30, tag: "账号名" },
 	{ name: "image", pattern: PATTERNS.image, binary: true, timeout: 30, logOnly: true, tag: "本地图片" },
-	{ name: "web", pattern: PATTERNS.web, body: 262144, timeout: 70, wait: true, tag: "设置面板" },
+	{ name: "web", pattern: PATTERNS.web, timeout: 70, tag: "设置面板" },
 ];
 
 const WHAT = "把 Siri 的通用问答和画图改成用你自己的大模型，写作工具和视觉智能也一并接管，每一项都能单独开关。";

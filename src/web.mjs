@@ -15,14 +15,17 @@ const reasonOf = error => error?.message ?? String(error);
 /**
  * 看请求落在哪个地址上。
  * @param {string} url 请求地址
- * @returns {{kind:"entry"|"page"|"api"|"missing",token?:string,action?:string}} entry 是「反馈与申诉」页面；page 是面板页面（token 是地址里带的令牌）；api 是面板接口（action 是操作名）
+ * @returns {{kind:"entry"|"page"|"api"|"missing",token?:string,action?:string}} entry 是「反馈与申诉」页面；page 是面板页面（token 是地址里带的令牌，也可以为空以便直接打开）；api 是面板接口（action 是操作名）
  */
 export function route(url) {
 	const match = /^https:\/\/[^/?#]+(\/[^?#]*)(?:\?([^#]*))?/.exec(url);
 	if (!match) return { kind: "missing" };
 	const [, path, query = ""] = match;
 	if (path === ENTRY_PATH) return { kind: "entry" };
-	if (path === PANEL_PATH) return { kind: "page", token: /(?:^|&)t=([0-9a-f]+)(?:&|$)/.exec(query)?.[1] ?? "" };
+	if (path === PANEL_PATH) {
+		const tokenMatch = /(?:^|&)t=([^&]*)(?:&|$)/.exec(query);
+		return { kind: "page", token: tokenMatch ? tokenMatch[1] : undefined };
+	}
 	if (path.startsWith(`${PANEL_PATH}api/`)) return { kind: "api", action: path.slice(PANEL_PATH.length + 4) };
 	return { kind: "missing" };
 }
@@ -47,6 +50,8 @@ function entry() {
  */
 function panel(token) {
 	const nonce = newNonce();
+	// 允许直接打开 /siri-llm/。这是 iOS 设置入口失效时的备用入口，令牌仍在本机生成并保存。
+	if (token === undefined) token = issueToken();
 	if (!checkToken(token)) {
 		log.warn("面板链接已过期或令牌不对");
 		return html(403, nonce, renderNoticePage({ heading: "链接已过期", lines: EXPIRED, nonce }));
@@ -75,8 +80,8 @@ async function api(request, action) {
 }
 
 /**
- * http-request 脚本入口：负责两个地址 ——
- * 「反馈与申诉」页面（跳到设置面板）和设置面板（页面 + 接口）。这些地址都不会真的访问千问。
+ * http-request 脚本入口，负责反馈入口、设置面板页面和面板接口。
+ * 直接打开 /siri-llm/ 时会在本机生成令牌，不依赖 iOS 设置页面的跳转。
  * @returns {Promise<void>} `$done` 被调用后结束
  */
 export async function run() {
