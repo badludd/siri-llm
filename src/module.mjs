@@ -38,7 +38,9 @@ const iconUrl = scriptBase => (/\/dist\/*$/.test(scriptBase) ? ICON : "");
  */
 export function renderModule({ version, date, scriptBase = "" }) {
 	const at = name => {
-		const url = scriptUrl(scriptBase)(name);
+		const file = `SiriLLM.${name}.js`;
+		const onlineFile = name === "web" ? `SiriLLM.web-${version}.js` : file;
+		const url = scriptBase ? `${scriptBase.replace(/\/+$/, "")}/${onlineFile}` : file;
 		return scriptBase ? `${url}?v=${version}` : url;
 	};
 	const icon = iconUrl(scriptBase);
