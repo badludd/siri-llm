@@ -37,7 +37,10 @@ const iconUrl = scriptBase => (/\/dist\/*$/.test(scriptBase) ? ICON : "");
  * @returns {string} 模块文件内容
  */
 export function renderModule({ version, date, scriptBase = "" }) {
-	const at = scriptUrl(scriptBase);
+	const at = name => {
+		const url = scriptUrl(scriptBase)(name);
+		return scriptBase ? `${url}?v=${version}` : url;
+	};
 	const icon = iconUrl(scriptBase);
 	const argument = ARGUMENTS.map(({ name }) => `${name}="{{{${name}}}}"`).join("&");
 	const defaults = ARGUMENTS.map(({ name, value }) => `${name}:"${value}"`).join(",");
